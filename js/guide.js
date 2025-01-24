@@ -5,22 +5,50 @@ class DevelopmentGuide {
     this.isPaused = false;
     this.guideText = document.getElementById('guide-text');
     
+    this.userResponses = {};
+    this.requiredInputs = [
+      {
+        id: 'player_count',
+        question: "What is your expected maximum concurrent player count?",
+        hint: "For example: 1000, 10000, or 100000+"
+      },
+      {
+        id: 'geographic_distribution',
+        question: "Which regions will your players primarily come from?",
+        hint: "For example: NA/EU, Global, Asia-Pacific"
+      },
+      {
+        id: 'world_type',
+        question: "Do you prefer a seamless open world or instanced zones?",
+        hint: "Options: seamless, instanced, or hybrid"
+      },
+      {
+        id: 'game_genre',
+        question: "What genre/setting is your MMO?",
+        hint: "For example: Fantasy RPG, Sci-Fi, Survival"
+      },
+      {
+        id: 'monetization',
+        question: "What's your planned monetization strategy?",
+        hint: "For example: F2P + MTX, Subscription, Buy to Play"
+      }
+    ];
+
     this.steps = [
       {
-        text: "Welcome to the MMO Development Guide. I'll help you understand the architecture and guide you through contributing to the project. Click 'Next Step' to begin.",
+        text: "Welcome! I'll help gather the key information needed to design your MMO. Let's collect some important details about your vision. Click 'Next' to begin the questionnaire.",
         focus: null
       },
+      ...this.requiredInputs.map(input => ({
+        text: input.question + "\n\nHint: " + input.hint,
+        focus: null,
+        requiresInput: true,
+        inputId: input.id
+      })),
       {
-        text: "Let's start with networking. We need information about your expected player count and geographic distribution to optimize our server architecture.",
-        focus: 'networking'
-      },
-      {
-        text: "For the world system, we'll need to define the game's scale. Are we building a seamless open world, or instance-based zones?",
-        focus: 'world'
-      },
-      {
-        text: "Data persistence is crucial. We'll need to determine what player data needs to be saved and how frequently.",
-        focus: 'persistence'
+        text: "Great! All information collected. Check the console for your response template.",
+        focus: null,
+        showTemplate: true
       }
     ];
 
@@ -62,12 +90,47 @@ class DevelopmentGuide {
       this.guideText.textContent = step.text;
       this.speak(step.text);
       
+      if (step.requiresInput) {
+        this.promptForInput(step.inputId);
+      }
+      
+      if (step.showTemplate) {
+        this.showResponseTemplate();
+      }
+      
       if (step.focus) {
         this.highlightArea(step.focus);
       }
       
       this.currentStep++;
     }
+  }
+
+  promptForInput(inputId) {
+    const response = prompt(this.steps[this.currentStep].text);
+    if (response) {
+      this.userResponses[inputId] = response;
+    }
+  }
+
+  showResponseTemplate() {
+    const template = `Please use this information for the MMO design:
+\`\`\`
+Player Count: ${this.userResponses.player_count}
+Geographic Distribution: ${this.userResponses.geographic_distribution}
+World Type: ${this.userResponses.world_type}
+Game Genre: ${this.userResponses.game_genre}
+Monetization: ${this.userResponses.monetization}
+\`\`\``;
+    
+    console.log("Copy and paste this response template:");
+    console.log(template);
+    
+    // Also show in UI
+    const responseDiv = document.createElement('div');
+    responseDiv.className = 'response-template';
+    responseDiv.innerText = template;
+    document.getElementById('guide-overlay').appendChild(responseDiv);
   }
 
   highlightArea(areaId) {

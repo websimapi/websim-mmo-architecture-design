@@ -51,6 +51,8 @@ svg {
   z-index: 1000;
   max-width: 600px;
   width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
 }
 
 .guide-content {
@@ -115,4 +117,14 @@ svg {
   height: 100%;
   border-radius: 4px;
   transition: width 0.3s;
+}
+
+.response-template {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  font-family: monospace;
+  white-space: pre-wrap;
+  font-size: 0.9em;
 }
