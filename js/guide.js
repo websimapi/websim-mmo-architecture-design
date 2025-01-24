@@ -8,29 +8,29 @@ class DevelopmentGuide {
     this.userResponses = {};
     this.requiredInputs = [
       {
-        id: 'instance_size',
-        question: "How many players should each instance support? (Current max: 50)",
-        hint: "Enter a number between 10-100"
+        id: 'building_mechanics',
+        question: "What advanced building mechanics would complement block placement?",
+        hint: "For example: Copy/paste, undo/redo, templates"
       },
       {
-        id: 'build_tools',
-        question: "What building tools would be most important to implement first?",
-        hint: "For example: Block placement, terraforming, prefabs"
+        id: 'complexity_metrics',
+        question: "How should build complexity be measured for rewards?",
+        hint: "For example: Block count, unique patterns, height"
       },
       {
-        id: 'earning_mechanics',
-        question: "How should players earn rewards for their builds?",
-        hint: "For example: Direct sales, advertising revenue, usage fees"
+        id: 'token_utilities',
+        question: "What in-game utilities should tokens be used for?",
+        hint: "For example: Material purchases, instance upgrades"
       },
       {
-        id: 'asset_validation',
-        question: "What criteria should be used to validate player-created assets?",
-        hint: "For example: Size limits, material costs, complexity"
+        id: 'instance_scaling',
+        question: "How should instances scale with player count?",
+        hint: "For example: Dynamic sizing, multi-level instances"
       },
       {
-        id: 'instance_ownership',
-        question: "What privileges should instance owners have?",
-        hint: "For example: Access control, revenue share, build permissions"
+        id: 'builder_progression',
+        question: "What progression system should builders have?",
+        hint: "For example: Skill trees, achievement unlocks"
       }
     ];
 
@@ -116,11 +116,11 @@ class DevelopmentGuide {
   showResponseTemplate() {
     const template = `Please validate these implementation details:
 \`\`\`
-Instance Size: ${this.userResponses.instance_size}
-Build Tools: ${this.userResponses.build_tools}
-Earning Mechanics: ${this.userResponses.earning_mechanics}
-Asset Validation: ${this.userResponses.asset_validation}
-Instance Ownership: ${this.userResponses.instance_ownership}
+Building Mechanics: ${this.userResponses.building_mechanics}
+Complexity Metrics: ${this.userResponses.complexity_metrics}
+Token Utilities: ${this.userResponses.token_utilities}
+Instance Scaling: ${this.userResponses.instance_scaling}
+Builder Progression: ${this.userResponses.builder_progression}
 \`\`\``;
     
     console.log("Copy and paste this response template:");

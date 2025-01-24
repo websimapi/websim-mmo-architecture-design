@@ -12,8 +12,8 @@ const MMOArchitecture = {
   serverArchitecture: {
     instances: {
       implementation: 'player-owned-shards',
-      playerLimit: 50,
-      totalInstances: Math.ceil(1000 / 50), // Based on total player count
+      playerLimit: 100, // Updated based on user input
+      totalInstances: Math.ceil(1000 / 100), // Adjusted for new instance size
       syncStrategy: 'immediate-consistency',
       region: 'us-east' // Based on US geographic distribution
     },
@@ -30,7 +30,15 @@ const MMOArchitecture = {
         name: 'BuildService',
         type: 'stateful',
         scaling: 'per-instance',
-        dependencies: ['AssetDB', 'BuildValidator']
+        features: ['block-placement'], // Added based on user input
+        dependencies: ['AssetDB', 'BuildValidator', 'ComplexityAnalyzer']
+      },
+      {
+        name: 'TokenExchangeService', // New service for in-game token exchange
+        type: 'transaction',
+        scaling: 'horizontal',
+        restrictions: ['in-game-only'],
+        dependencies: ['PlayerWallet', 'ExchangeValidator']
       },
       {
         name: 'RewardService', // New service for P2E mechanics
@@ -50,7 +58,13 @@ const MMOArchitecture = {
         scaling: 'regional',
         dependencies: ['WorldDB', 'PlayerDB']
       }
-    ]
+    ],
+    instanceControl: {
+      permissions: {
+        owner: ['access-control', 'revenue-share', 'build-permissions'],
+        validators: ['complexity-check', 'ownership-verification']
+      }
+    }
   },
 
   databases: {
@@ -81,12 +95,18 @@ const MMOArchitecture = {
     currency: 'BuildCoin',
     tokenomics: {
       initialSupply: 1000000,
+      exchangeRestrictions: 'in-game-only',
+      tradingPairs: ['materials', 'instances', 'building-rights'],
       distribution: 'build-and-earn',
       staking: true,
       buildRewards: {
         creation: true,
         usage: true,
         popularity: true
+      },
+      complexityRewards: {
+        calculation: 'geometric-progression',
+        factors: ['block-count', 'unique-patterns', 'structural-integrity']
       }
     },
     marketplaces: [

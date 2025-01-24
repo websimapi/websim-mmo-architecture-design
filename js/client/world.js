@@ -10,6 +10,8 @@ export class World {
     this.buildPreview = null;
     
     this.init();
+    this.blockPlacement = new BlockPlacementSystem(this.scene);
+    this.instanceControls = new InstanceControls(this);
   }
 
   init() {
@@ -51,6 +53,7 @@ export class World {
     if (this.buildMode) {
       this.buildControls.update();
     }
+   !this.buildMode || this.buildControls.update();
     // Update world state
   }
 
@@ -113,4 +116,78 @@ class MaterialSystem {
   addMaterial(name, material) {
     this.materials.set(name, material);
   }
+}
+
+class BlockPlacementSystem {
+  constructor(scene) {
+    this.scene = scene;
+    this.previewBlock = null;
+    this.placementGrid = new THREE.GridHelper(100, 100);
+    this.scene.add(this.placementGrid);
+    
+    this.initializeControls();
+  }
+
+  initializeControls() {
+    this.raycaster = new THREE.Raycaster();
+    this.mouse = new THREE.Vector2();
+    
+    window.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+    window.addEventListener('click', (e) => this.handleClick(e));
+  }
+
+  handleMouseMove(e) {
+    this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    this.updatePreview();
+  }
+
+  handleClick(e) {
+    if (this.previewBlock) {
+      this.placeBlock();
+    }
+  }
+
+  updatePreview() {
+    // Implement block placement preview update...
+  }
+
+  placeBlock() {
+    // Implement block placement logic...
+  }
+}
+
+class InstanceControls {
+  constructor(world) {
+    this.world = world;
+    this.accessControl = new AccessControlSystem();
+    this.revenueTracker = new RevenueTrackingSystem();
+    this.buildPermissions = new BuildPermissionSystem();
+  }
+
+  // Implement instance control methods...
+}
+
+class AccessControlSystem {
+  constructor() {
+    // Implement access control system initialization...
+  }
+
+  // Implement access control system methods...
+}
+
+class RevenueTrackingSystem {
+  constructor() {
+    // Implement revenue tracking system initialization...
+  }
+
+  // Implement revenue tracking system methods...
+}
+
+class BuildPermissionSystem {
+  constructor() {
+    // Implement build permission system initialization...
+  }
+
+  // Implement build permission system methods...
 }
