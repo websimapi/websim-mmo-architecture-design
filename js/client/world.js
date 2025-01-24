@@ -28,6 +28,10 @@ export class World {
     this.instanceGrid = new InstanceGrid(100);
     this.cullingSystem = new DynamicCullingSystem(this);
 
+    // Bind the context for the update and render methods
+    this.update = this.update.bind(this);
+    this.render = this.render.bind(this);
+
     this.init();
   }
 
@@ -70,8 +74,10 @@ export class World {
   }
 
   setupInstanceTransitions() {
-    const transitionTriggers = this.instanceGrid.getTransitionPoints();
-    transitionTriggers.forEach(trigger => {
+    const transitionPoints = this.instanceGrid.getTransitionPoints();
+    if (!transitionPoints) return; // Early return if no transition points
+
+    transitionPoints.forEach(trigger => {
       const portalGeometry = new THREE.TorusGeometry(5, 1, 16, 100);
       const portalMaterial = new THREE.MeshPhongMaterial({
         color: 0x00ffff,
@@ -79,7 +85,7 @@ export class World {
         side: THREE.DoubleSide
       });
       const portal = new THREE.Mesh(portalGeometry, portalMaterial);
-      portal.position.copy(trigger.position);
+      portal.position.copy(trigger.position || new THREE.Vector3(0, 0, 0));
       portal.userData.targetInstance = trigger.targetInstance;
       this.scene.add(portal);
     });
@@ -359,7 +365,11 @@ class InstanceGrid {
   }
 
   getTransitionPoints() {
-    // Implement transition point logic
+    // Return a default set of transition points for testing
+    return [{
+      position: new THREE.Vector3(50, 0, 50),
+      targetInstance: 'instance-2'
+    }];
   }
 }
 
