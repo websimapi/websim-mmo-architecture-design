@@ -3,6 +3,7 @@ export class BuildSystem {
     this.builds = new Map();
     this.validators = new BuildValidators();
     this.complexityAnalyzer = new ComplexityAnalyzer();
+    this.cullingSystem = new DynamicCullingSystem();
   }
 
   async processBuildRequest(playerId, buildData) {
@@ -17,7 +18,7 @@ export class BuildSystem {
     }
 
     // Analyze build complexity
-    const complexityScore = this.complexityAnalyzer.analyze(buildData);
+    const complexityScore = await this.complexityAnalyzer.analyze(buildData);
     
     // Process the build
     const buildResult = await this.createBuild(playerId, buildData, complexityScore);
@@ -36,6 +37,7 @@ export class BuildSystem {
     };
 
     this.builds.set(buildId, build);
+    this.cullingSystem.instanceGrid.addInstance(build);
     return build;
   }
 
@@ -73,37 +75,118 @@ class BuildValidators {
 }
 
 class ComplexityAnalyzer {
-  analyze(buildData) {
+  async analyze(buildData) {
     const metrics = {
-      blockCount: this.countBlocks(buildData),
-      patterns: this.analyzePatterns(buildData),
-      structuralIntegrity: this.calculateStructuralIntegrity(buildData)
+      favorites: await this.getFavoriteCount(buildData.id),
+      views: await this.getViewCount(buildData.id),
+      remixes: await this.getRemixCount(buildData.id),
+      uniqueChanges: await this.getUniqueChanges(buildData.id),
+      structuralIntegrity: await this.calculateStructuralIntegrity(buildData)
     };
     
     return this.calculateComplexityScore(metrics);
   }
 
-  countBlocks(buildData) {
-    // Block counting logic needs to be implemented here
-    // This is a placeholder, replace it with actual block counting logic
+  async getFavoriteCount(buildId) {
+    // Implement favorite counting from database
     return 0;
   }
 
-  analyzePatterns(buildData) {
-    // Pattern analysis logic needs to be implemented here
-    // This is a placeholder, replace it with actual pattern analysis logic
+  async getViewCount(buildId) {
+    // Implement view counting from database
     return 0;
   }
 
-  calculateStructuralIntegrity(buildData) {
+  async getRemixCount(buildId) {
+    // Implement remix counting from database
+    return 0;
+  }
+
+  async getUniqueChanges(buildId) {
+    // Get history of changes by original creator
+    return 0;
+  }
+
+  async calculateStructuralIntegrity(buildData) {
     // Structural integrity calculation logic needs to be implemented here
     // This is a placeholder, replace it with actual structural integrity calculation logic
     return 0;
   }
 
   calculateComplexityScore(metrics) {
-    // Complexity score calculation logic needs to be implemented here
-    // This is a placeholder, replace it with actual complexity score calculation logic
-    return 0;
+    return (
+      metrics.favorites * 10 +
+      metrics.views * 2 +
+      metrics.remixes * 15 +
+      metrics.uniqueChanges * 20 +
+      metrics.structuralIntegrity * 5
+    );
+  }
+}
+
+class DynamicCullingSystem {
+  constructor() {
+    this.layers = new Map();
+    this.instanceGrid = new InstanceGrid();
+  }
+
+  updateCulling(playerPosition, deviceCapabilities) {
+    const visibilityThreshold = this.calculateThreshold(deviceCapabilities);
+    const visibleInstances = this.instanceGrid.getNearbyInstances(playerPosition);
+    
+    for (const instance of visibleInstances) {
+      const distance = instance.position.distanceTo(playerPosition);
+      const detail = this.calculateDetailLevel(distance, visibilityThreshold);
+      this.updateInstanceDetail(instance, detail);
+    }
+  }
+
+  calculateThreshold(deviceCapabilities) {
+    // Adjust based on device performance metrics
+    return Math.max(10, Math.min(100, deviceCapabilities.performanceScore));
+  }
+
+  updateInstanceDetail(instance, detail) {
+    instance.setLODLevel(detail);
+  }
+}
+
+class InstanceGrid {
+  constructor() {
+    this.grid = new Map();
+    this.cellSize = 100;
+  }
+
+  addInstance(instance) {
+    const cell = this.getCellForPosition(instance.position);
+    if (!this.grid.has(cell)) {
+      this.grid.set(cell, new Set());
+    }
+    this.grid.get(cell).add(instance);
+  }
+
+  getNearbyInstances(position) {
+    const cell = this.getCellForPosition(position);
+    const nearby = new Set();
+    
+    // Get instances from current and adjacent cells
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const adjacentCell = `${cell.x + dx},${cell.y + dy}`;
+        const instances = this.grid.get(adjacentCell);
+        if (instances) {
+          instances.forEach(instance => nearby.add(instance));
+        }
+      }
+    }
+    
+    return nearby;
+  }
+
+  getCellForPosition(position) {
+    return {
+      x: Math.floor(position.x / this.cellSize),
+      y: Math.floor(position.z / this.cellSize)
+    };
   }
 }

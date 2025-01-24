@@ -41,4 +41,32 @@ export class BlockchainManager {
       }
     };
   }
+
+  async trackBuildMetrics(buildId, metrics) {
+    try {
+      return await this.contract.methods.updateBuildMetrics(
+        buildId,
+        metrics.favorites,
+        metrics.views,
+        metrics.remixes,
+        metrics.uniqueChanges
+      ).send();
+    } catch (error) {
+      console.error('Failed to update build metrics:', error);
+      throw error;
+    }
+  }
+
+  async createTrade(offerData) {
+    try {
+      return await this.contract.methods.createTrade(
+        offerData.offerId,
+        offerData.offerAssets,
+        offerData.wantedAssets
+      ).send({ from: offerData.creator });
+    } catch (error) {
+      console.error('Failed to create trade:', error);
+      throw error;
+    }
+  }
 }

@@ -37,9 +37,18 @@ export class World {
   initBuildingControls() {
     this.buildControls = new BuildControls(this.camera, this.scene);
     this.materials = new MaterialSystem();
+    this.clipboardManager = new ClipboardManager(this.scene);
+    this.templateSystem = new TemplateSystem();
+    this.historyManager = new BuildHistoryManager();
     
     window.addEventListener('keydown', (e) => {
       if (e.key === 'b') this.toggleBuildMode();
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'c') this.clipboardManager.copy();
+        if (e.key === 'v') this.clipboardManager.paste();
+        if (e.key === 'z') this.historyManager.undo();
+        if (e.key === 'y') this.historyManager.redo();
+      }
     });
   }
 
@@ -190,4 +199,111 @@ class BuildPermissionSystem {
   }
 
   // Implement build permission system methods...
+}
+
+class ClipboardManager {
+  constructor(scene) {
+    this.scene = scene;
+    this.copiedData = null;
+    this.previewMesh = null;
+  }
+
+  copy() {
+    const selection = this.getSelection();
+    if (selection) {
+      this.copiedData = {
+        geometry: selection.geometry.clone(),
+        materials: Array.isArray(selection.material) ? 
+          selection.material.map(m => m.clone()) : 
+          selection.material.clone(),
+        position: selection.position.clone(),
+        rotation: selection.rotation.clone(),
+        scale: selection.scale.clone()
+      };
+    }
+  }
+
+  paste() {
+    if (this.copiedData) {
+      const mesh = new THREE.Mesh(
+        this.copiedData.geometry,
+        this.copiedData.materials
+      );
+      mesh.position.copy(this.copiedData.position);
+      mesh.rotation.copy(this.copiedData.rotation);
+      mesh.scale.copy(this.copiedData.scale);
+      this.scene.add(mesh);
+    }
+  }
+
+  getSelection() {
+    // Implement selection logic
+    return null;
+  }
+}
+
+class BuildHistoryManager {
+  constructor() {
+    this.history = [];
+    this.currentIndex = -1;
+    this.maxHistory = 50;
+  }
+
+  addAction(action) {
+    // Truncate history if we're not at the end
+    this.history.splice(this.currentIndex + 1);
+    
+    // Add new action
+    this.history.push(action);
+    this.currentIndex++;
+    
+    // Keep history size in check
+    if (this.history.length > this.maxHistory) {
+      this.history.shift();
+      this.currentIndex--;
+    }
+  }
+
+  undo() {
+    if (this.currentIndex >= 0) {
+      const action = this.history[this.currentIndex];
+      action.undo();
+      this.currentIndex--;
+    }
+  }
+
+  redo() {
+    if (this.currentIndex < this.history.length - 1) {
+      this.currentIndex++;
+      const action = this.history[this.currentIndex];
+      action.redo();
+    }
+  }
+}
+
+class TemplateSystem {
+  constructor() {
+    this.templates = new Map();
+  }
+
+  saveTemplate(name, structure) {
+    this.templates.set(name, {
+      data: structure,
+      metadata: {
+        created: Date.now(),
+        lastUsed: Date.now(),
+        useCount: 0
+      }
+    });
+  }
+
+  loadTemplate(name) {
+    const template = this.templates.get(name);
+    if (template) {
+      template.metadata.lastUsed = Date.now();
+      template.metadata.useCount++;
+      return template.data;
+    }
+    return null;
+  }
 }
