@@ -1,30 +1,46 @@
 export class World {
   constructor(canvas) {
+    if (!canvas) throw new Error('Canvas is required for World initialization');
+
     this.canvas = canvas;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    
+    // Initialize core components
+    this.mouse = new THREE.Vector2();
+    this.raycaster = new THREE.Raycaster();
+    
     this.buildMode = false;
     this.buildGrid = null;
     this.selectedMaterial = null;
     this.buildPreview = null;
 
-    this.init();
+    // Set renderer size
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setClearColor(0x000000);
+    
+    // Initialize systems
     this.blockPlacement = new BlockPlacementSystem(this.scene);
     this.instanceManager = new InstanceManager();
     this.buildSystem = new BuildSystem(this.scene);
     this.physicsSystem = new PhysicsSystem();
-    this.instanceGrid = new InstanceGrid(100); 
-    this.cullingSystem = new DynamicCullingSystem(this.scene);
+    this.instanceGrid = new InstanceGrid(100);
+    this.cullingSystem = new DynamicCullingSystem(this);
+
+    this.init();
   }
 
   init() {
+    // Set camera position
     this.camera.position.set(10, 10, 10);
     this.camera.lookAt(0, 0, 0);
 
+    // Add grid helper
     const gridHelper = new THREE.GridHelper(100, 100);
     this.scene.add(gridHelper);
 
+    // Add lights
     const ambientLight = new THREE.AmbientLight(0x404040);
     this.scene.add(ambientLight);
 
@@ -32,9 +48,13 @@ export class World {
     directionalLight.position.set(1, 1, 1);
     this.scene.add(directionalLight);
 
+    // Initialize subsystems
     this.setupInstanceBoundaries();
     this.physicsSystem.init();
     this.setupInstanceTransitions();
+
+    // Initial resize
+    this.handleResize();
   }
 
   setupInstanceBoundaries() {
@@ -181,6 +201,10 @@ class BuildSystem {
   getMouseIntersection() {
     // Implement mouse intersection logic
   }
+
+  update() {
+    // Implement build system update logic
+  }
 }
 
 class InstanceManager {
@@ -249,8 +273,10 @@ class InstanceManager {
 }
 
 class DynamicCullingSystem {
-  constructor(scene) {
-    this.scene = scene;
+  constructor(world) {
+    this.world = world;
+    this.scene = world.scene;
+    this.camera = world.camera;
     this.frustum = new THREE.Frustum();
     this.projScreenMatrix = new THREE.Matrix4();
     this.lodLevels = new Map();
@@ -339,20 +365,32 @@ class InstanceGrid {
 
 class PhysicsSystem {
   constructor() {
+    this.world = new CANNON.World();
+    this.bodies = new Map();
   }
 
   init() {
-    // Implement physics initialization logic
+    this.world.gravity.set(0, -9.82, 0);
+    this.world.broadphase = new CANNON.NaiveBroadphase();
+    this.world.solver.iterations = 10;
   }
 
   update() {
-    // Implement physics update logic
+    this.world.step(1/60);
+    
+    // Update visual positions based on physics
+    for (const [mesh, body] of this.bodies) {
+      mesh.position.copy(body.position);
+      mesh.quaternion.copy(body.quaternion);
+    }
   }
 }
 
 class BlockPlacementSystem {
   constructor(scene) {
     this.scene = scene;
+    this.mouse = new THREE.Vector2();
+    this.raycaster = new THREE.Raycaster();
     this.previewBlock = null;
     this.placementGrid = new THREE.GridHelper(100, 100);
     this.scene.add(this.placementGrid);
