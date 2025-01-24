@@ -2,45 +2,46 @@
 const MMOArchitecture = {
   /* 
   CORE DESIGN PRINCIPLES:
-  1. Horizontal Scalability
-  2. Eventually Consistent Data
-  3. Fail-fast Recovery
-  4. Real-time Performance
-  5. Anti-cheat Measures
+  1. Building/Creation Mechanics First
+  2. Instance Management
+  3. Player Economy & Ownership
+  4. Creative Tools
+  5. Asset Verification
   */
 
   serverArchitecture: {
-    zones: {
-      implementation: 'geographic-sharding',
-      playerLimit: 10000,
-      syncStrategy: 'eventual-consistency'
+    instances: {
+      implementation: 'player-owned-shards',
+      playerLimit: 50, // Per instance
+      totalInstances: 100,
+      syncStrategy: 'immediate-consistency'
     },
     
     networking: {
       protocol: 'websocket',
-      fallback: 'long-polling',
-      tickRate: 60,
-      interpolation: true
+      region: 'us-east',
+      tickRate: 30,
+      buildUpdateRate: 5
     },
     
     services: [
       {
-        name: 'AuthService',
-        type: 'stateless',
-        scaling: 'horizontal',
-        dependencies: ['UserDB', 'SessionCache']
-      },
-      {
-        name: 'WorldService',
+        name: 'BuildService',
         type: 'stateful',
-        scaling: 'sharded',
-        dependencies: ['ZoneDB', 'Physics']
+        scaling: 'per-instance',
+        dependencies: ['AssetDB', 'BuildValidator']
       },
       {
-        name: 'ChatService',
-        type: 'pub-sub',
+        name: 'EconomyService',
+        type: 'transaction',
         scaling: 'horizontal',
-        dependencies: ['MessageQueue']
+        dependencies: ['BlockchainNode', 'MarketDB']
+      },
+      {
+        name: 'InstanceManager',
+        type: 'coordinator',
+        scaling: 'regional',
+        dependencies: ['WorldDB', 'PlayerDB']
       }
     ]
   },
@@ -49,19 +50,34 @@ const MMOArchitecture = {
     player: {
       type: 'document',
       suggested: 'MongoDB',
-      sharding: true,
-      indexes: ['location', 'guild', 'inventory']
+      sharding: false, // Not needed for 1000 players
+      indexes: ['ownedInstances', 'inventory', 'wallet']
     },
-    world: {
-      type: 'graph',
-      suggested: 'Neo4j',
-      usage: 'quest-chains, economy, social-networks'
+    builds: {
+      type: 'spatial',
+      suggested: 'PostgreSQL + PostGIS',
+      usage: 'building-storage, collision-detection'
     },
-    cache: {
-      type: 'in-memory',
-      suggested: 'Redis',
-      usage: 'sessions, real-time-data'
+    blockchain: {
+      type: 'distributed-ledger',
+      suggested: 'Polygon',
+      usage: 'asset-ownership, transactions'
     }
+  },
+
+  economy: {
+    currency: 'BuildCoin',
+    tokenomics: {
+      initialSupply: 1000000,
+      distribution: 'build-and-earn',
+      staking: true
+    },
+    marketplaces: [
+      'buildings',
+      'instances',
+      'materials',
+      'tools'
+    ]
   }
 };
 

@@ -1,7 +1,7 @@
 {
   "name": "mmo-server",
   "version": "1.0.0",
-  "description": "MMO Game Server",
+  "description": "Sandbox Building MMO Server",
   "main": "index.js",
   "type": "module",
   "scripts": {
@@ -13,6 +13,13 @@
     "socket.io": "^4.3.2",
     "redis": "^4.0.0",
     "mongodb": "^4.1.0",
-    "neo4j-driver": "^4.3.1"
+    "web3": "^1.6.0",
+    "@openzeppelin/contracts": "^4.4.0",
+    "three": "^0.135.0",
+    "cannon-es": "^0.18.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.15",
+    "hardhat": "^2.8.0"
   }
 }
