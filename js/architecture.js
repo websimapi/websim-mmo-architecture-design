@@ -12,9 +12,10 @@ const MMOArchitecture = {
   serverArchitecture: {
     instances: {
       implementation: 'player-owned-shards',
-      playerLimit: 50, // Per instance
-      totalInstances: 100,
-      syncStrategy: 'immediate-consistency'
+      playerLimit: 50,
+      totalInstances: Math.ceil(1000 / 50), // Based on total player count
+      syncStrategy: 'immediate-consistency',
+      region: 'us-east' // Based on US geographic distribution
     },
     
     networking: {
@@ -30,6 +31,12 @@ const MMOArchitecture = {
         type: 'stateful',
         scaling: 'per-instance',
         dependencies: ['AssetDB', 'BuildValidator']
+      },
+      {
+        name: 'RewardService', // New service for P2E mechanics
+        type: 'transaction',
+        scaling: 'horizontal',
+        dependencies: ['BlockchainNode', 'BuildMetrics']
       },
       {
         name: 'EconomyService',
@@ -61,7 +68,12 @@ const MMOArchitecture = {
     blockchain: {
       type: 'distributed-ledger',
       suggested: 'Polygon',
-      usage: 'asset-ownership, transactions'
+      usage: 'asset-ownership, transactions, rewards'
+    },
+    metrics: { // New database for tracking build performance
+      type: 'timeseries',
+      suggested: 'TimescaleDB',
+      usage: 'build-analytics, reward-calculation'
     }
   },
 
@@ -70,7 +82,12 @@ const MMOArchitecture = {
     tokenomics: {
       initialSupply: 1000000,
       distribution: 'build-and-earn',
-      staking: true
+      staking: true,
+      buildRewards: {
+        creation: true,
+        usage: true,
+        popularity: true
+      }
     },
     marketplaces: [
       'buildings',

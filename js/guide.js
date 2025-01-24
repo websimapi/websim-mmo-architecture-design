@@ -8,29 +8,29 @@ class DevelopmentGuide {
     this.userResponses = {};
     this.requiredInputs = [
       {
-        id: 'player_count',
-        question: "What is your expected maximum concurrent player count?",
-        hint: "For example: 1000, 10000, or 100000+"
+        id: 'instance_size',
+        question: "How many players should each instance support? (Current max: 50)",
+        hint: "Enter a number between 10-100"
       },
       {
-        id: 'geographic_distribution',
-        question: "Which regions will your players primarily come from?",
-        hint: "For example: NA/EU, Global, Asia-Pacific"
+        id: 'build_tools',
+        question: "What building tools would be most important to implement first?",
+        hint: "For example: Block placement, terraforming, prefabs"
       },
       {
-        id: 'world_type',
-        question: "Do you prefer a seamless open world or instanced zones?",
-        hint: "Options: seamless, instanced, or hybrid"
+        id: 'earning_mechanics',
+        question: "How should players earn rewards for their builds?",
+        hint: "For example: Direct sales, advertising revenue, usage fees"
       },
       {
-        id: 'game_genre',
-        question: "What genre/setting is your MMO?",
-        hint: "For example: Fantasy RPG, Sci-Fi, Survival"
+        id: 'asset_validation',
+        question: "What criteria should be used to validate player-created assets?",
+        hint: "For example: Size limits, material costs, complexity"
       },
       {
-        id: 'monetization',
-        question: "What's your planned monetization strategy?",
-        hint: "For example: F2P + MTX, Subscription, Buy to Play"
+        id: 'instance_ownership',
+        question: "What privileges should instance owners have?",
+        hint: "For example: Access control, revenue share, build permissions"
       }
     ];
 
@@ -114,13 +114,13 @@ class DevelopmentGuide {
   }
 
   showResponseTemplate() {
-    const template = `Please use this information for the MMO design:
+    const template = `Please validate these implementation details:
 \`\`\`
-Player Count: ${this.userResponses.player_count}
-Geographic Distribution: ${this.userResponses.geographic_distribution}
-World Type: ${this.userResponses.world_type}
-Game Genre: ${this.userResponses.game_genre}
-Monetization: ${this.userResponses.monetization}
+Instance Size: ${this.userResponses.instance_size}
+Build Tools: ${this.userResponses.build_tools}
+Earning Mechanics: ${this.userResponses.earning_mechanics}
+Asset Validation: ${this.userResponses.asset_validation}
+Instance Ownership: ${this.userResponses.instance_ownership}
 \`\`\``;
     
     console.log("Copy and paste this response template:");
