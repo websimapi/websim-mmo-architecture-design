@@ -1,0 +1,48 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MMO Architecture Design</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="architecture-map">
+    <h1>MMO Architecture Overview</h1>
+    
+    <div class="architecture-section" id="core-systems">
+      <h2>Core Systems</h2>
+      <!-- 
+      ARCHITECTURAL THOUGHTS:
+      1. Need distributed server architecture for scalability
+      2. Consider microservices for different game systems
+      3. Event-driven architecture for real-time updates
+      4. Sharding strategy for player distribution
+      5. TODO: Add more detailed networking protocols
+      -->
+      <svg width="800" height="600" id="core-diagram"></svg>
+    </div>
+
+    <div class="architecture-section" id="data-flow">
+      <h2>Data Flow</h2>
+      <svg width="800" height="400" id="data-diagram"></svg>
+    </div>
+
+    <div id="demo-client">
+      <h3>Demo Client</h3>
+      <canvas id="game-canvas" width="800" height="600"></canvas>
+    </div>
+  </div>
+
+  <!-- External Dependencies -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.socket.io/4.3.2/socket.io.min.js"></script>
+  
+  <!-- Core Architecture Visualization -->
+  <script src="js/diagrams.js"></script>
+  <script src="js/architecture.js"></script>
+  
+  <!-- Demo Client Implementation -->
+  <script type="module" src="js/client/main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

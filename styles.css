@@ -1,0 +1,40 @@
+:root {
+  --primary-color: #2a2a72;
+  --secondary-color: #009ffd;
+  --background-color: #1a1a2e;
+  --text-color: #e6e6e6;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+#architecture-map {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.architecture-section {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+h1, h2, h3 {
+  color: var(--secondary-color);
+}
+
+#game-canvas {
+  background: #000;
+  border-radius: 4px;
+}
+
+svg {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
