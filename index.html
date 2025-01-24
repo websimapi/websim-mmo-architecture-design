@@ -2,13 +2,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MMO Architecture Design</title>
+  <title>MMO Architecture Design & Development Guide</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div id="interactive-guide">
+    <div class="guide-overlay" id="guide-overlay">
+      <div class="guide-content">
+        <p id="guide-text"></p>
+        <div class="guide-controls">
+          <button id="guide-pause">Pause Guide</button>
+          <button id="guide-next">Next Step</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="architecture-map">
     <h1>MMO Architecture Overview</h1>
     
+    <div class="development-panel">
+      <h2>Development Focus Areas</h2>
+      <div class="focus-areas">
+        <div class="focus-item" data-area="networking">
+          <h3>Networking</h3>
+          <div class="progress-bar"><div class="progress" style="width: 30%"></div></div>
+        </div>
+        <div class="focus-item" data-area="world">
+          <h3>World Systems</h3>
+          <div class="progress-bar"><div class="progress" style="width: 20%"></div></div>
+        </div>
+        <div class="focus-item" data-area="persistence">
+          <h3>Data Persistence</h3>
+          <div class="progress-bar"><div class="progress" style="width: 15%"></div></div>
+        </div>
+      </div>
+    </div>
+
     <div class="architecture-section" id="core-systems">
       <h2>Core Systems</h2>
       <!-- 
@@ -40,6 +70,7 @@
   <!-- Core Architecture Visualization -->
   <script src="js/diagrams.js"></script>
   <script src="js/architecture.js"></script>
+  <script src="js/guide.js"></script>
   
   <!-- Demo Client Implementation -->
   <script type="module" src="js/client/main.js"></script>
